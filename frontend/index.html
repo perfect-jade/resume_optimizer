@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 简历优化助手 - 智能优化</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            margin-bottom: 15px;
+        }
+
+        .header .badges {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .feature-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .upper-section {
+            display: grid;
+            grid-template-columns: 380px 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1400px) {
+            .upper-section {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .upper-section {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            height: fit-content;
+        }
+
+        .panel-header {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header i {
+            color: #667eea;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* 表单元素 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group label i {
+            color: #667eea;
+            margin-right: 5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+            line-height: 1.8;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* 模板列表 */
+        .template-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .template-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .template-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .template-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        /* 模板项正常状态 */
+        .template-item {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+        }
+
+        /* 鼠标悬浮 */
+        .template-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        /* 选中状态 —— 必生效写法 */
+        .template-item.selected {
+            background: #eef5ff !important;
+            border-color: #667eea !important;
+            box-shadow: 0 0 0 2px #667eea !important;
+        }
+
+        .template-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-right: 25px; /* 新增：为右侧对勾留出空间 */
+        }
+
+        /* 新增：选中动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .template-category {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            background: #e9ecef;
+            color: #666;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .template-description {
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* 模板预览 */
+        .template-preview {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            min-height: 400px;
+            font-family: 'Microsoft YaHei', 'SimSun', Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #333;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+
+        .template-preview::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .template-preview::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .template-preview::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .template-preview h1 {
+            font-size: 18pt;
+            color: #333;
+            text-align: center;
+            margin: 0 0 20px 0;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .template-preview h2 {
+            font-size: 14pt;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+            margin: 20px 0 12px 0;
+            font-weight: 600;
+        }
+
+        .template-preview .header-info {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+
+        .template-preview .header-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .template-preview .content-section {
+            margin: 15px 0;
+        }
+
+        .template-preview ul {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+
+        .template-preview li {
+            margin: 8px 0;
+            line-height: 1.8;
+        }
+
+        .template-preview p {
+            margin: 8px 0;
+            text-align: justify;
+        }
+
+        /* 分析结果 */
+        .analysis-result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+        }
+
+        .analysis-result h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .section-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .section-tag {
+            padding: 4px 12px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* 结果区域 */
+        .result-container {
+            margin-top: 20px;
+        }
+
+        .result-textarea {
+            min-height: 400px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .result-actions button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* 优化建议 */
+        .suggestions-box {
+            padding: 15px;
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .suggestions-box h4 {
+            color: #ff6f00;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .suggestions-list {
+            list-style: none;
+        }
+
+        .suggestions-list li {
+            padding: 5px 0;
+            padding-left: 25px;
+            position: relative;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .suggestions-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 5px;
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        /* 评分显示 */
+        .score-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .score-arrow {
+            font-size: 2rem;
+            color: #4caf50;
+        }
+
+        /* 加载和错误状态 */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error-message {
+            padding: 15px;
+            background: #ffebee;
+            border: 2px solid #ef5350;
+            border-radius: 10px;
+            color: #c62828;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .success-message {
+            padding: 15px;
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            color: #2e7d32;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 服务器状态 */
+        .server-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 20px;
+        }
+
+        .status-online {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+
+        .status-offline {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+
+        /* 提示信息 */
+        .info-box {
+            padding: 12px 15px;
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .info-box i {
+            color: #2196f3;
+            margin-right: 8px;
+        }
+
+        /* 动画 */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 加载指示器 */
+        .loading-indicator {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-indicator.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .panel {
+                padding: 20px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            textarea {
+                min-height: 200px;
+                font-size: 0.9rem;
+            }
+            
+            .score-display {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .score-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> AI 简历优化助手</h1>
+            <p>智能分析 · 专业优化 · 格式化输出</p>
+            <div class="badges">
+                <span class="feature-badge"><i class="fas fa-brain"></i> AI驱动</span>
+                <span class="feature-badge"><i class="fas fa-file-alt"></i> 智能分析</span>
+                <span class="feature-badge"><i class="fas fa-magic"></i> 内容优化</span>
+                <span class="feature-badge"><i class="fas fa-shield-alt"></i> 本地安全</span>
+            </div>
+            <div id="serverStatus" class="server-status status-offline">
+                <i class="fas fa-circle"></i> 检查服务器状态中...
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- 上半部分：步骤1、2、3 -->
+            <div class="upper-section">
+                <!-- 第一步：输入面板 -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="step-number">1</div>
+                        <div>输入内容</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="resumeContent"><i class="fas fa-file-alt"></i> 简历内容</label>
+                        <textarea id="resumeContent" placeholder="请输入您的简历内容...
+
+支持的内容格式示例：
+姓名：张三
+电话：138-0000-0000
+邮箱：zhangsan@email.com
+
+个人简介
+5年全栈开发经验，擅长Python和JavaScript，具备丰富的大型系统架构设计能力。
+
+工作经历
+高级软件工程师 | ABC科技
+2020.06 - 至今
+• 主导系统架构改造
+• 优化核心接口性能
+
+专业技能
+• 编程语言：Python, JavaScript
+• 框架：Django, React
+• 数据库：MySQL, MongoDB
+
+教育背景
+清华大学 | 计算机科学与技术
+2014-2018"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="targetPosition"><i class="fas fa-crosshairs"></i> 目标职位（可选）</label>
+                        <input type="text" id="targetPosition" placeholder="例如：软件工程师、产品经理、数据分析师">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="focusArea"><i class="fas fa-bullseye"></i> 优化领域（可选）</label>
+                        <select id="focusArea">
+                            <option value="overall">整体优化</option>
+                            <option value="skills">技能描述</option>
+                            <option value="experience">工作/实习经历</option>
+                            <option value="format">格式和结构</option>
+                            <option value="summary">个人简介</option>
+                        </select>
+                    </div>
+
+                    <div id="inputError" class="error-message hidden"></div>
+                </div>
+
+                <!-- 第二步：模板选择面板 -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="step-number">2</div>
+                        <div>选择模板（可选）</div>
+                    </div>
+
+                    <div class="info-box">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>选择模板：</strong>模板将决定简历的格式和结构。如不选择，系统将使用默认智能格式。
+                    </div>
+
+                    <div id="templateList" style="margin-top: 15px;">
+                        <div class="loading">加载模板中...</div>
+                    </div>
+
+                    <div id="selectedTemplateInfo" class="info-box hidden" style="background: #e8f5e9; border-left-color: #4caf50; margin-top: 15px;">
+                        <i class="fas fa-check-circle" style="color: #4caf50;"></i>
+                        <strong>已选择：</strong><span id="selectedTemplateName"></span>
+                    </div>
+
+                    <div id="templateError" class="error-message hidden"></div>
+
+                    <!-- 模板预览区域 -->
+                    <div id="templatePreviewContainer" class="hidden" style="margin-top: 20px;">
+                        <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1rem;">
+                            <i class="fas fa-eye"></i> 模板预览
+                        </h4>
+                        <div id="templatePreview" class="template-preview">
+                            <div style="text-align: center; color: #999; padding: 40px 20px;">
+                                <i class="fas fa-file-alt" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                <p>请先输入简历内容，然后选择模板以查看预览效果</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第三步：分析和优化面板 -->
+                <div class="panel" style="display: flex; flex-direction: column;">
+                    <div class="panel-header">
+                        <div class="step-number">3</div>
+                        <div>分析结果</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-cogs"></i> 优化选项</label>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" id="enableAI" checked>
+                                <span>启用AI优化</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" id="enableFormat" checked>
+                                <span>格式优化</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="optimizeBtn" onclick="optimizeResume()">
+                        <i class="fas fa-rocket"></i> 开始优化简历
+                    </button>
+
+                    <!-- 分析结果展示区域 -->
+                    <div id="analysisResultContainer" class="hidden" style="margin-top: 20px; flex-grow: 1;">
+                        <div id="scoreDisplay" class="score-display hidden">
+                            <div class="score-item">
+                                <div class="score-value" id="scoreBefore">0</div>
+                                <div class="score-label">优化前评分</div>
+                            </div>
+                            <div class="score-arrow"><i class="fas fa-arrow-right"></i></div>
+                            <div class="score-item">
+                                <div class="score-value" id="scoreAfter">0</div>
+                                <div class="score-label">优化后评分</div>
+                            </div>
+                            <div class="score-arrow"><i class="fas fa-trending-up" id="improvementIcon"></i></div>
+                            <div class="score-item">
+                                <div class="score-value" id="improvementScore">+0</div>
+                                <div class="score-label">提升幅度</div>
+                            </div>
+                        </div>
+
+                        <div id="suggestionsBox" class="suggestions-box hidden">
+                            <h4><i class="fas fa-lightbulb"></i> 优化建议</h4>
+                            <ul id="suggestionsList" class="suggestions-list"></ul>
+                        </div>
+
+                        <div id="improvedSectionsBox" class="analysis-result hidden" style="margin-top: 15px;">
+                            <h4><i class="fas fa-check-square"></i> 改进部分</h4>
+                            <div id="improvedSectionsList" class="section-tags"></div>
+                        </div>
+                    </div>
+
+                    <div id="optimizeError" class="error-message hidden"></div>
+                </div>
+            </div>
+
+            <!-- 下半部分：步骤4 -->
+            <div class="panel lower-section">
+                <div class="panel-header">
+                    <div class="step-number">4</div>
+                    <div>优化结果</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="optimizedContent"><i class="fas fa-file-export"></i> 优化后的简历</label>
+                    <textarea id="optimizedContent" class="result-textarea" placeholder="优化后的简历将显示在这里..." readonly></textarea>
+                </div>
+
+                <div class="result-actions">
+                    <button class="btn" onclick="copyResult()">
+                        <i class="fas fa-copy"></i> 复制内容
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadAsWord()">
+                        <i class="fas fa-file-word"></i> 导出Word
+                    </button>
+                    <button class="btn btn-success" onclick="downloadAsPDF()">
+                        <i class="fas fa-file-pdf"></i> 导出PDF
+                    </button>
+                    <button class="btn" onclick="resetAll()">
+                        <i class="fas fa-redo"></i> 重新开始
+                    </button>
+                </div>
+
+                <div id="outputError" class="error-message hidden"></div>
+                <div id="outputSuccess" class="success-message hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载指示器 -->
+    <div class="loading-indicator" id="loadingIndicator">
+        <div style="text-align: center;">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loadingText">处理中...</div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        let selectedTemplate = null;
+        let loadedTemplates = [];
+
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            checkServerStatus();
+            loadTemplates();
+            
+            // 监听简历内容输入变化，自动更新模板预览
+            const resumeContentInput = document.getElementById('resumeContent');
+            let debounceTimer;
+            
+            resumeContentInput.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    const content = resumeContentInput.value.trim();
+                    if (content && selectedTemplate) {
+                        applyTemplatePreview(content);
+                    }
+                }, 500); // 防抖，500ms后执行
+            });
+        });
+
+        // 检查服务器状态
+        async function checkServerStatus() {
+            try {
+                const response = await axios.get(`${API_BASE_URL}/health`);
+                const statusEl = document.getElementById('serverStatus');
+                
+                if (response.data.status === 'healthy') {
+                    statusEl.className = 'server-status status-online';
+                    statusEl.innerHTML = '<i class="fas fa-circle"></i> 服务器运行正常';
+                } else {
+                    statusEl.className = 'server-status status-offline';
+                    statusEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 服务器连接异常';
+                }
+            } catch (error) {
+                const statusEl = document.getElementById('serverStatus');
+                statusEl.className = 'server-status status-offline';
+                statusEl.innerHTML = '<i class="fas fa-times-circle"></i> 服务器未运行';
+            }
+        }
+
+        // 加载模板
+        async function loadTemplates() {
+            try {
+                const response = await axios.get(`${API_BASE_URL}/templates`);
+                loadedTemplates = response.data.templates;
+                displayTemplates(loadedTemplates);
+            } catch (error) {
+                console.error('加载模板失败:', error);
+                const templateList = document.getElementById('templateList');
+                templateList.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> 模板加载失败，请检查服务器连接</div>';
+            }
+        }
+
+        // 显示模板列表
+        function displayTemplates(templates) {
+            const templateList = document.getElementById('templateList');
+
+            if (templates.length === 0) {
+                templateList.innerHTML = '<div class="loading">暂无可用模板</div>';
+                return;
+            }
+
+            // 核心修改：onclick 传 event，而不是 templateId
+            templateList.innerHTML = templates.map(template => `
+                <div class="template-item ${selectedTemplate && selectedTemplate.template_id === template.template_id ? 'selected' : ''}"
+                     data-template-id="${template.template_id}"
+                     onclick="selectTemplate(event)"> <!-- 改这里：传event -->
+                    <div class="template-name">
+                        ${template.name}
+                        <span class="template-category">${template.style}</span>
+                    </div>
+                    <div class="template-description">${template.description}</div>
+                </div>
+            `).join('');
+        }
+
+        // 选择模板
+        async function selectTemplate(event) {
+            // 1. 阻止事件冒泡（避免误触发）
+            event.stopPropagation();
+
+            // 2. 获取点击的模板项（当前DOM元素）
+            const clickedItem = event.currentTarget;
+
+            // 3. 清空所有选中状态
+            document.querySelectorAll('.template-item').forEach(el => {
+                el.classList.remove('selected');
+            });
+
+            // 4. 给当前点击的项加选中样式（100%生效）
+            clickedItem.classList.add('selected');
+
+            // 5. 获取模板数据（从DOM元素的data属性取）
+            const templateId = clickedItem.getAttribute('data-template-id');
+            const template = loadedTemplates.find(t => t.template_id === templateId);
+
+            if (template) {
+                selectedTemplate = template;
+
+                // 更新选中提示
+                const selectedTemplateInfo = document.getElementById('selectedTemplateInfo');
+                const selectedTemplateName = document.getElementById('selectedTemplateName');
+                selectedTemplateName.textContent = template.name;
+                selectedTemplateInfo.classList.remove('hidden');
+
+                // 显示预览容器
+                const templatePreviewContainer = document.getElementById('templatePreviewContainer');
+                templatePreviewContainer.classList.remove('hidden');
+
+                // 预览逻辑
+                const resumeContent = document.getElementById('resumeContent').value.trim();
+                if (resumeContent) {
+                    await applyTemplatePreview(resumeContent);
+                } else {
+                    document.getElementById('templatePreview').innerHTML = `
+                        <div style="text-align: center; color: #999; padding: 40px 20px;">
+                            <i class="fas fa-file-alt" style="font-size: 48px; margin-bottom: 15px;"></i>
+                            <p>请先输入简历内容，然后选择模板以查看预览效果</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+        // 应用模板预览
+        async function applyTemplatePreview(content) {
+            if (!selectedTemplate) return;
+
+            const templatePreview = document.getElementById('templatePreview');
+            templatePreview.innerHTML = '<div class="loading">生成预览中...</div>';
+
+            try {
+                const response = await axios.post(`${API_BASE_URL}/apply-template`, {
+                    content: content,
+                    template_id: selectedTemplate.template_id
+                });
+                
+                renderTemplatePreview(response.data.template_content);
+            } catch (error) {
+                console.error('应用模板失败:', error);
+                // 如果API调用失败，使用本地模板渲染
+                renderTemplatePreviewLocally(content);
+            }
+        }
+
+        // 渲染模板预览（使用API返回的内容）
+        function renderTemplatePreview(formattedContent) {
+            const templatePreview = document.getElementById('templatePreview');
+            templatePreview.innerHTML = formatResumeHTML(formattedContent);
+        }
+
+        // 本地渲染模板预览（当API不可用时使用）
+        function renderTemplatePreviewLocally(content) {
+            const templatePreview = document.getElementById('templatePreview');
+            const formattedHTML = formatResumeHTML(content);
+            templatePreview.innerHTML = formattedHTML;
+        }
+
+        // 将简历内容格式化为HTML
+        function formatResumeHTML(content) {
+            const lines = content.split('\n');
+            let html = '';
+            let currentSection = '';
+            let headerInfo = [];
+            let sections = {};
+
+            // 解析内容
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                // 检测标题（姓名、联系方式等）
+                if (['姓名', '电话', '邮箱', '地址'].some(keyword => line.includes(keyword)) && line.length < 30) {
+                    const parts = line.split(/[：:]/);
+                    if (parts.length === 2) {
+                        headerInfo.push({ label: parts[0], value: parts[1] });
+                    }
+                    continue;
+                }
+
+                // 检测章节标题
+                if (['个人简介', '自我介绍', '教育背景', '工作经历', '项目经验', '专业技能', '获奖荣誉', '证书', '语言能力'].some(keyword => line.includes(keyword)) && line.length < 20) {
+                    currentSection = line;
+                    sections[currentSection] = [];
+                    continue;
+                }
+
+                // 添加到当前章节
+                if (currentSection) {
+                    sections[currentSection].push(line);
+                }
+            }
+
+            // 生成HTML
+            if (headerInfo.length > 0) {
+                html += '<div class="header-info">';
+                html += '<h1>' + (headerInfo.find(h => h.label === '姓名')?.value || '个人简历') + '</h1>';
+                html += '<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 10px;">';
+                headerInfo.forEach(info => {
+                    if (info.label !== '姓名') {
+                        html += `<span><strong>${info.label}：</strong>${info.value}</span>`;
+                    }
+                });
+                html += '</div>';
+                html += '</div>';
+            }
+
+            // 渲染各个章节
+            for (const [sectionName, contentLines] of Object.entries(sections)) {
+                html += `<h2>${sectionName}</h2>`;
+                html += '<div class="content-section">';
+                
+                if (sectionName === '专业技能' || sectionName === '证书' || sectionName === '语言能力') {
+                    html += '<ul>';
+                    contentLines.forEach(line => {
+                        if (line.trim()) {
+                            html += `<li>${line.replace(/^[•\-\*]\s*/, '')}</li>`;
+                        }
+                    });
+                    html += '</ul>';
+                } else {
+                    contentLines.forEach(line => {
+                        if (line.trim()) {
+                            const cleanLine = line.replace(/^[•\-\*]\s*/, '');
+                            html += `<p>${cleanLine}</p>`;
+                        }
+                    });
+                }
+                
+                html += '</div>';
+            }
+
+            // 如果没有解析出结构，使用简单格式
+            if (!html) {
+                html = '<h1>个人简历</h1>';
+                html += '<div class="content-section">';
+                lines.forEach(line => {
+                    if (line.trim()) {
+                        html += `<p>${line}</p>`;
+                    }
+                });
+                html += '</div>';
+            }
+
+            return html;
+        }
+
+        // 优化简历
+        async function optimizeResume() {
+            const resumeContent = document.getElementById('resumeContent').value.trim();
+            const targetPosition = document.getElementById('targetPosition').value.trim();
+            const focusArea = document.getElementById('focusArea').value;
+            
+            if (!resumeContent) {
+                showInputError('请输入简历内容');
+                return;
+            }
+            
+            hideInputError();
+            showLoading(true, '正在分析和优化简历...');
+            
+            try {
+                const request = {
+                    content: resumeContent,
+                    target_position: targetPosition || null,
+                    focus_area: focusArea,
+                    template_id: selectedTemplate ? selectedTemplate.template_id : null
+                };
+                
+                const response = await axios.post(`${API_BASE_URL}/optimize`, request);
+                
+                // 显示优化结果
+                displayOptimizationResult(response.data);
+                
+            } catch (error) {
+                console.error('优化失败:', error);
+                if (error.response) {
+                    showOptimizeError(error.response.data.detail || '简历优化失败');
+                } else {
+                    showOptimizeError('无法连接到服务器，请确保后端服务正在运行');
+                }
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // 显示优化结果
+        function displayOptimizationResult(data) {
+            // 显示分析结果容器
+            const analysisResultContainer = document.getElementById('analysisResultContainer');
+            analysisResultContainer.classList.remove('hidden');
+
+            // 显示评分
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            document.getElementById('scoreBefore').textContent = data.score_before;
+            document.getElementById('scoreAfter').textContent = data.score_after;
+            
+            const improvement = data.score_after - data.score_before;
+            const improvementScore = document.getElementById('improvementScore');
+            improvementScore.textContent = (improvement > 0 ? '+' : '') + improvement;
+            improvementScore.style.color = improvement > 0 ? '#4caf50' : (improvement < 0 ? '#f44336' : '#666');
+            
+            const improvementIcon = document.getElementById('improvementIcon');
+            if (improvement > 0) {
+                improvementIcon.className = 'fas fa-arrow-up';
+                improvementIcon.style.color = '#4caf50';
+            } else if (improvement < 0) {
+                improvementIcon.className = 'fas fa-arrow-down';
+                improvementIcon.style.color = '#f44336';
+            } else {
+                improvementIcon.className = 'fas fa-minus';
+                improvementIcon.style.color = '#666';
+            }
+            
+            scoreDisplay.classList.remove('hidden');
+            
+            // 显示建议
+            if (data.suggestions && data.suggestions.length > 0) {
+                const suggestionsBox = document.getElementById('suggestionsBox');
+                const suggestionsList = document.getElementById('suggestionsList');
+                suggestionsList.innerHTML = data.suggestions.map(s => `<li>${s}</li>`).join('');
+                suggestionsBox.classList.remove('hidden');
+            }
+
+            // 显示改进部分
+            if (data.improved_sections && data.improved_sections.length > 0) {
+                const improvedSectionsBox = document.getElementById('improvedSectionsBox');
+                const improvedSectionsList = document.getElementById('improvedSectionsList');
+                improvedSectionsList.innerHTML = data.improved_sections.map(section => 
+                    `<span class="section-tag">${section}</span>`
+                ).join('');
+                improvedSectionsBox.classList.remove('hidden');
+            }
+            
+            // 显示优化后的内容
+            document.getElementById('optimizedContent').value = data.optimized_content;
+            
+            // 如果选择了模板，更新预览
+            if (selectedTemplate) {
+                renderTemplatePreviewLocally(data.optimized_content);
+            }
+            
+            // 显示成功消息
+            const outputSuccess = document.getElementById('outputSuccess');
+            outputSuccess.innerHTML = `<i class="fas fa-check-circle"></i> 简历优化完成！`;
+            outputSuccess.classList.remove('hidden');
+            
+            showSuccessToast('简历优化完成！');
+        }
+
+        // 复制结果
+        function copyResult() {
+            const optimizedContent = document.getElementById('optimizedContent');
+            
+            if (!optimizedContent.value.trim()) {
+                alert('没有可复制的内容');
+                return;
+            }
+            
+            optimizedContent.select();
+            document.execCommand('copy');
+
+            // 显示复制成功提示
+            const btn = event.target.closest('button');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> 已复制！';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+            }, 2000);
+        }
+
+        // 下载为Word文件
+        function downloadAsWord() {
+            const content = document.getElementById('optimizedContent').value;
+            
+            if (!content.trim()) {
+                alert('没有可下载的内容');
+                return;
+            }
+
+            // 创建HTML格式的Word文档
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="utf-8">
+                    <style>
+                        body { 
+                            font-family: 'Microsoft YaHei', Arial, sans-serif; 
+                            line-height: 1.8; 
+                            font-size: 12pt;
+                            margin: 20px;
+                        }
+                        h2 { 
+                            color: #667eea; 
+                            border-bottom: 2px solid #667eea; 
+                            padding-bottom: 8px; 
+                            margin: 20px 0 15px 0;
+                            page-break-after: avoid;
+                        }
+                        p { margin: 8px 0; text-align: justify; }
+                        .header-info {
+                            text-align: center;
+                            color: #999;
+                            margin-bottom: 30px;
+                            font-size: 10pt;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header-info">AI简历优化助手 - 生成时间: ${new Date().toLocaleString()}</div>
+                    <pre style="white-space: pre-wrap; font-family: 'Microsoft YaHei', Arial, sans-serif;">${content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff' + htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '优化后的简历.doc';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showSuccessToast('Word文档已下载！');
+        }
+
+        // 下载为PDF文件
+        function downloadAsPDF() {
+            const content = document.getElementById('optimizedContent').value;
+            
+            if (!content.trim()) {
+                alert('没有可下载的内容');
+                return;
+            }
+
+            // 创建临时HTML元素用于PDF生成
+            const tempDiv = document.createElement('div');
+            tempDiv.style.cssText = `
+                position: absolute;
+                left: -9999px;
+                top: 0;
+                width: 210mm;
+                padding: 20mm;
+                background: white;
+                font-family: 'Microsoft YaHei', 'SimSun', Arial, sans-serif;
+                font-size: 12pt;
+                line-height: 1.8;
+                color: #333;
+            `;
+
+            // 格式化内容
+            const formattedContent = content.split('\n').map(line => {
+                const trimmedLine = line.trim();
+                if (!trimmedLine) return '<br>';
+                
+                // 检测标题
+                if (['姓名', '联系方式', '教育背景', '工作经历', '项目经验', '专业技能', '个人简介', '自我评价', '求职意向'].some(keyword => trimmedLine.includes(keyword)) && 
+                    trimmedLine.length < 20) {
+                    return `<h2 style="color: #667eea; border-bottom: 2px solid #667eea; padding-bottom: 8px; margin: 20px 0 15px 0; font-size: 18pt;">${trimmedLine}</h2>`;
+                }
+                
+                // 检测列表项
+                if (trimmedLine.match(/^[•\\-\\*]\\s+/)) {
+                    return `<p style="margin: 8px 0 8px 30px;">${trimmedLine}</p>`;
+                }
+                
+                // 普通段落
+                return `<p style="margin: 8px 0;">${trimmedLine}</p>`;
+            }).join('');
+
+            tempDiv.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h1 style="color: #667eea; font-size: 24pt; margin: 0;">AI 优化简历</h1>
+                    <p style="color: #999; margin: 10px 0;">生成时间: ${new Date().toLocaleString()}</p>
+                </div>
+                ${formattedContent}
+            `;
+
+            document.body.appendChild(tempDiv);
+
+            const opt = {
+                margin:       [15, 15, 15, 15],
+                filename:     '优化后的简历.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true,
+                    logging: false,
+                    letterRendering: true
+                },
+                jsPDF:        { 
+                    unit: 'mm', 
+                    format: 'a4', 
+                    orientation: 'portrait' 
+                },
+                pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            html2pdf().set(opt).from(tempDiv).save().then(() => {
+                document.body.removeChild(tempDiv);
+                showSuccessToast('PDF文档已下载！');
+            }).catch(error => {
+                console.error('生成PDF失败:', error);
+                document.body.removeChild(tempDiv);
+                alert('PDF生成失败，请尝试复制内容后手动保存为PDF');
+            });
+        }
+
+        // 重置所有
+        function resetAll() {
+            if (confirm('确定要重新开始吗？这将清除所有当前内容。')) {
+                document.getElementById('resumeContent').value = '';
+                document.getElementById('targetPosition').value = '';
+                document.getElementById('focusArea').value = 'overall';
+                document.getElementById('optimizedContent').value = '';
+                document.getElementById('scoreDisplay').classList.add('hidden');
+                document.getElementById('suggestionsBox').classList.add('hidden');
+                document.getElementById('improvedSectionsBox').classList.add('hidden');
+                document.getElementById('analysisResultContainer').classList.add('hidden');
+                document.getElementById('selectedTemplateInfo').classList.add('hidden');
+                document.getElementById('templatePreviewContainer').classList.add('hidden');
+                document.getElementById('outputSuccess').classList.add('hidden');
+                
+                hideInputError();
+                hideOptimizeError();
+                hideOutputError();
+                selectedTemplate = null;
+                displayTemplates(loadedTemplates);
+            }
+        }
+
+        // UI辅助函数
+        function showLoading(show, text = '处理中...') {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const loadingText = document.getElementById('loadingText');
+            
+            if (show) {
+                loadingText.textContent = text;
+                loadingIndicator.classList.add('active');
+            } else {
+                loadingIndicator.classList.remove('active');
+            }
+        }
+
+        function showInputError(message) {
+            const errorEl = document.getElementById('inputError');
+            errorEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            errorEl.classList.remove('hidden');
+        }
+
+        function hideInputError() {
+            document.getElementById('inputError').classList.add('hidden');
+        }
+
+        function showOptimizeError(message) {
+            const errorEl = document.getElementById('optimizeError');
+            errorEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            errorEl.classList.remove('hidden');
+        }
+
+        function hideOptimizeError() {
+            document.getElementById('optimizeError').classList.add('hidden');
+        }
+
+        function showOutputError(message) {
+            const errorEl = document.getElementById('outputError');
+            errorEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            errorEl.classList.remove('hidden');
+        }
+
+        function hideOutputError() {
+            document.getElementById('outputError').classList.add('hidden');
+        }
+
+        function showSuccessToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-success';
+            toast.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease;
+                font-weight: 500;
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // 键盘快捷键
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + Enter 开始优化
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                if (document.activeElement.id === 'resumeContent') {
+                    optimizeResume();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
